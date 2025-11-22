@@ -1,0 +1,86 @@
+@startuml
+title 就业咨询预约系统 UML 类图
+
+skinparam classAttributeIconSize 0
+
+class Consultant {
+  - idNumber: String
+  - name: String
+  - phone: String
+  - bio: String
+  + getType(): String
+}
+abstract Consultant
+
+class OwnConsultant extends Consultant {
+  - school: String
+}
+class CompanyConsultant extends Consultant {
+  - company: String
+}
+
+class Student {
+  - studentId: String
+  - name: String
+  - gender: Gender
+  - college: String
+  - phone: String
+  - birthday: LocalDate
+}
+
+enum Gender { MALE; FEMALE; OTHER }
+enum Campus { 友谊; 长安 }
+
+class Room {
+  - code: String
+  - campus: Campus
+  - building: String
+  - roomNumber: String
+}
+
+class ConsultRecord {
+  - id: long
+  - consultant: Consultant
+  - student: Student
+  - room: Room
+  - startTime: LocalDateTime
+  - endTime: LocalDateTime
+  - question: String
+  - conclusion: String
+  + finalizeRecord(endTime, question, conclusion)
+}
+
+class ConsultantRepository
+class StudentRepository
+class RoomRepository
+class ConsultRecordRepository
+
+class DataLoader
+class Validator
+class InputValidationException
+
+interface ExportStrategy
+class JsonExportStrategy
+class XmlExportStrategy
+class TxtExportStrategy
+
+ConsultRecordRepository --> ConsultRecord
+ConsultRecord --> Consultant
+ConsultRecord --> Student
+ConsultRecord --> Room
+OwnConsultant --> Consultant
+CompanyConsultant --> Consultant
+RoomRepository --> Room
+ConsultantRepository --> Consultant
+StudentRepository --> Student
+ConsultRecordRepository --> Consultant
+ConsultRecordRepository --> Student
+ConsultRecordRepository --> Room
+JsonExportStrategy ..|> ExportStrategy
+XmlExportStrategy ..|> ExportStrategy
+TxtExportStrategy ..|> ExportStrategy
+Validator --> InputValidationException
+DataLoader --> ConsultantRepository
+DataLoader --> RoomRepository
+
+@enduml

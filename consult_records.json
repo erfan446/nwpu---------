@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "consultant": "王教授",
+    "student": "张三",
+    "room": "R101",
+    "startTime": "2025-01-01T09:00",
+    "endTime": "null",
+    "question": "",
+    "conclusion": ""
+  },
+  {
+    "id": 2,
+    "consultant": "王教授",
+    "student": "张三",
+    "room": "R101",
+    "startTime": "2025-01-01T09:00",
+    "endTime": "null",
+    "question": "",
+    "conclusion": ""
+  }
+]

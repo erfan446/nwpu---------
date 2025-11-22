@@ -28,8 +28,16 @@ class Student {
   - birthday: LocalDate
 }
 
-enum Gender { MALE; FEMALE; OTHER }
-enum Campus { 友谊; 长安 }
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Campus {
+  "友谊"
+  "长安"
+}
 
 class Room {
   - code: String

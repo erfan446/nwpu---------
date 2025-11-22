@@ -139,13 +139,14 @@ public class MainFrame extends JFrame {
         form.add(new JLabel("结束时间")); form.add(endTime);
         form.add(new JLabel("问题")); form.add(question);
         form.add(new JLabel("结论")); form.add(conclusion);
+
         JButton finalizeBtn = new JButton("完善记录");
         finalizeBtn.addActionListener(e -> {
             try {
                 long id = Long.parseLong(Validator.requireNonEmpty(recordId.getText(), "记录ID"));
                 ConsultRecord cr = recordRepo.findById(id);
                 if (cr == null) throw new InputValidationException("记录不存在");
-                LocalDateTime et = Validator.parseDateTime(endTime.getText(), "结束时间");
+                java.time.LocalDateTime et = Validator.parseDateTime(endTime.getText(), "结束时间");
                 cr.finalizeRecord(et,
                         Validator.requireNonEmpty(question.getText(), "问题"),
                         Validator.requireNonEmpty(conclusion.getText(), "结论"));
@@ -155,11 +156,48 @@ public class MainFrame extends JFrame {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
             }
         });
+
         JTable table = new JTable(recordTableModel);
+        JScrollPane tableScroll = new JScrollPane(table);
+
+        // 将表单与按钮放在上方，表格占据中心可滚动区域
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.add(form, BorderLayout.CENTER);
+        topPanel.add(finalizeBtn, BorderLayout.EAST);
+
+        // 导出按钮
+        JButton exportBtn = new JButton("导出记录");
+        exportBtn.addActionListener(e -> {
+            String[] options = new String[]{"JSON","XML","TXT"};
+            String fmt = (String) JOptionPane.showInputDialog(this, "选择导出格式", "导出", JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
+            if (fmt == null) return;
+            JFileChooser chooser = new JFileChooser();
+            chooser.setSelectedFile(new java.io.File("consult_records." + fmt.toLowerCase()));
+            if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                java.io.File f = chooser.getSelectedFile();
+                ExportStrategy strategy;
+                switch (fmt) {
+                    case "JSON": strategy = new com.university.consult.export.JsonExportStrategy(); break;
+                    case "XML": strategy = new com.university.consult.export.XmlExportStrategy(); break;
+                    case "TXT": strategy = new com.university.consult.export.TxtExportStrategy(); break;
+                    default: strategy = new com.university.consult.export.JsonExportStrategy();
+                }
+                try {
+                    strategy.export(recordRepo.findAll(), f.getAbsolutePath());
+                    JOptionPane.showMessageDialog(this, "导出成功: " + f.getAbsolutePath());
+                } catch (java.io.IOException ex) {
+                    JOptionPane.showMessageDialog(this, "导出失败: " + ex.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.add(exportBtn, BorderLayout.EAST);
+
         JPanel p = new JPanel(new BorderLayout());
-        p.add(form, BorderLayout.NORTH);
-        p.add(finalizeBtn, BorderLayout.CENTER);
-        p.add(new JScrollPane(table), BorderLayout.SOUTH);
+        p.add(topPanel, BorderLayout.NORTH);
+        p.add(tableScroll, BorderLayout.CENTER);
+        p.add(bottom, BorderLayout.SOUTH);
         return p;
     }
 
